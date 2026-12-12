@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-static data-board="https://pot-drop-board.potdropboard.workers.dev">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Board · The Pot Drop</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1a1a19" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Pot Drop" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- The same header and tabs as the main page (on a phone the tabs sit at the bottom). -->
+  <header class="topbar">
+    <a class="brand" href="./">
+      <img class="logo" src="icons/icon.svg" alt="" width="36" height="36" />
+      <span class="brand-text">
+        <span class="brand-name">The Pot Drop</span>
+        <span class="brand-sub">THCa price tracker</span>
+      </span>
+    </a>
+    <nav class="app-nav" aria-label="Main">
+      <a class="nav-item" href="./" data-nav="deals">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>
+        <span class="nav-label">Deals</span>
+      </a>
+      <a class="nav-item" href="suppliers.html" data-nav="stores">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg></span>
+        <span class="nav-label">Stores</span>
+      </a>
+      <a class="nav-item nav-board" href="board.html" data-nav="board" aria-current="page">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
+        <span class="nav-label">Board</span>
+      </a>
+      <a class="nav-item" href="./#alerts" data-nav="alerts">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+        <span class="nav-label">Alerts</span>
+      </a>
+      <a class="nav-item" href="./#saved" data-nav="saved">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span>
+        <span class="nav-label">Saved</span>
+      </a>
+    </nav>
+    <div class="scrape-controls">
+      <button type="button" class="btn ghost install-btn" id="install-app" hidden title="Install The Pot Drop as an app">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="btn-text">Install app</span>
+      </button></div>
+  </header>
+
+  <main class="board-main">
+    <div class="page-head" id="list-head">
+      <div>
+        <h1>Board</h1>
+        <p class="muted">Talk deals with other shoppers. No sign-up.</p>
+      </div>
+      <button class="btn" type="button" id="new-thread" hidden>New thread</button>
+    </div>
+
+    <p class="empty" id="board-off" hidden></p>
+
+    <!-- The thread list (board.html) and one thread (board.html#t=123): two views of this page. -->
+    <section class="board" id="list-view" aria-label="Threads" hidden>
+      <div class="threads" id="threads"></div>
+      <p class="empty" id="threads-empty" hidden>No threads yet. Start one.</p>
+      <div class="more-wrap"><button class="btn ghost" type="button" id="threads-more" hidden>Older threads</button></div>
+      <p class="muted hint board-rules">Be decent. No selling, sourcing or personal info. A post that three readers report is hidden until it's reviewed.
+        A name stays yours while you post under it at least once every 60 days.</p>
+    </section>
+
+    <section class="board" id="thread-view" hidden>
+      <a class="back-link" href="board.html" id="back-to-list">← All threads</a>
+      <div class="thread-head">
+        <h1 id="thread-title"></h1>
+        <p class="muted thread-meta" id="thread-meta"></p>
+        <div class="thread-tools" id="thread-tools" hidden>
+          <button type="button" class="btn ghost" data-thread-act="pin">Pin</button>
+          <button type="button" class="btn ghost" data-thread-act="lock">Lock</button>
+          <button type="button" class="btn ghost danger" data-thread-act="delete">Delete thread</button>
+        </div>
+      </div>
+      <div class="posts" id="posts"></div>
+      <p class="empty" id="thread-gone" hidden>That thread is gone. It may have been removed.</p>
+      <p class="locked-note" id="thread-locked" hidden>This thread is locked, so it takes no new replies.</p>
+      <form class="panel composer" id="reply-form" novalidate hidden>
+        <h2 class="composer-title">Reply</h2>
+        <div class="composer-who">
+          <input name="name" type="text" maxlength="20" placeholder="Name (optional)" aria-label="Name (optional)"
+            autocomplete="off" autocapitalize="off" spellcheck="false" list="saved-names" />
+          <span class="composer-links">
+            <button type="button" class="link-btn" data-show-code hidden>Recovery code</button>
+            <button type="button" class="link-btn" data-use-code>Have a code?</button>
+          </span>
+        </div>
+        <p class="composer-mod" hidden>Posting as <strong class="mod-name">The Pot Drop</strong> <span class="mod-badge">Mod</span></p>
+        <textarea name="body" rows="3" maxlength="2000" placeholder="Write a reply" aria-label="Your reply"></textarea>
+        <div class="turnstile"></div>
+        <p class="form-error" role="alert" hidden></p>
+        <div class="composer-foot">
+          <span class="muted composer-hint"></span>
+          <span class="muted composer-count">0/2,000</span>
+          <button class="btn" type="submit">Reply</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <datalist id="saved-names"></datalist>
+
+  <dialog id="new-thread-dialog" class="board-dialog wide" aria-labelledby="new-thread-heading">
+    <div class="detail-head">
+      <h2 id="new-thread-heading">New thread</h2>
+      <button type="button" class="btn ghost" data-close aria-label="Close">✕</button>
+    </div>
+    <form class="composer" id="thread-form" novalidate>
+      <input name="title" class="title-input" type="text" maxlength="100" placeholder="Title" aria-label="Title" autocomplete="off" />
+      <textarea name="body" rows="6" maxlength="2000" placeholder="Share a deal or ask about a store" aria-label="Opening post"></textarea>
+        <div class="composer-who">
+          <input name="name" type="text" maxlength="20" placeholder="Name (optional)" aria-label="Name (optional)"
+            autocomplete="off" autocapitalize="off" spellcheck="false" list="saved-names" />
+          <span class="composer-links">
+            <button type="button" class="link-btn" data-show-code hidden>Recovery code</button>
+            <button type="button" class="link-btn" data-use-code>Have a code?</button>
+          </span>
+        </div>
+        <p class="composer-mod" hidden>Posting as <strong class="mod-name">The Pot Drop</strong> <span class="mod-badge">Mod</span></p>
+        <div class="turnstile"></div>
+        <p class="form-error" role="alert" hidden></p>
+        <div class="composer-foot">
+          <span class="muted composer-hint"></span>
+          <span class="muted composer-count">0/2,000</span>
+          <button class="btn" type="submit">Post thread</button>
+        </div>
+    </form>
+  </dialog>
+
+  <!-- Shown once, when a post claims a new name; and again from "Recovery code". -->
+  <dialog id="claimed" class="board-dialog" aria-labelledby="claimed-title">
+    <div class="detail-head">
+      <h2 id="claimed-title">The name is yours</h2>
+      <button type="button" class="btn ghost" data-close aria-label="Close">✕</button>
+    </div>
+    <p>Only this browser can post as <strong id="claimed-name"></strong>. To use the name on another phone or computer, or after clearing this browser's data, you'll need this recovery code:</p>
+    <div class="code-box">
+      <code id="claimed-code"></code>
+      <button type="button" class="btn ghost" id="claimed-copy">Copy</button>
+    </div>
+    <p class="muted">Keep it somewhere safe, like a password manager or a note. Nobody can look it up for you, and anyone who has it can post as you.</p>
+    <div class="dialog-foot"><button type="button" class="btn" data-close>Done</button></div>
+  </dialog>
+
+  <dialog id="recover" class="board-dialog" aria-labelledby="recover-title">
+    <div class="detail-head">
+      <h2 id="recover-title">Use your name here</h2>
+      <button type="button" class="btn ghost" data-close aria-label="Close">✕</button>
+    </div>
+    <form id="recover-form" novalidate>
+      <p class="muted">Enter the name and the recovery code you were given when you first posted under it.</p>
+      <label class="stack-field">Name
+        <input id="recover-name" type="text" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" />
+      </label>
+      <label class="stack-field">Recovery code
+        <input id="recover-code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" />
+      </label>
+      <p class="form-error" id="recover-error" role="alert" hidden></p>
+      <div class="dialog-foot">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn" id="recover-submit">Use name</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="dialogs.js"></script>
+  <script src="board.js"></script>
+  <script src="pwa.js"></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "adff3905079443068fbe034a20087518"}'></script>
+</body>
+</html>
